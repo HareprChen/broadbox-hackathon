@@ -16,6 +16,7 @@
   <div class="wrap nav-inner">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Wearables&nbsp;→&nbsp;PHQ-9</a>
     <nav class="nav-links">
+      <a href="#overview">Overview</a>
       <a href="#how">How it works</a>
       <a href="#traps">Hidden structure</a>
       <a href="#leaderboard">Leaderboard</a>
@@ -49,6 +50,28 @@
       <div class="stat"><span class="num">0.728</span><span class="lbl">our reference strategy, no AI</span></div>
       <div class="stat"><span class="num">0.109</span><span class="lbl">random answers (95th percentile)</span></div>
       <div class="hero-foot mono">18 agent configurations overnight · rank correlation on 300 held-out people</div>
+    </div>
+  </div>
+</section>
+
+<section id="overview" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Overview</p>
+    <h2>What we did in two days</h2>
+    <p class="sub">We designed a sandbox that separates discovering from recalling, watched 18 AI agents try it
+      overnight, then studied how the best ones worked and tested whether a research protocol helps the rest.</p>
+    <ol class="days days-top">
+      <li><span class="mono">Day 1 · Dec 1</span><b>Design and build</b>Wrote the specification, generated the cohort and its hidden rule, added the decoys and passed the BroadBox check.</li>
+      <li><span class="mono">Overnight</span><b>18 agents run it</b>Each configuration got 100 assessments and six hours. Best score 0.871 against a ceiling of 0.878.</li>
+      <li><span class="mono">Day 2 · Dec 2</span><b>Read the notebooks, test a protocol</b>Found the subgroup reversal as the dividing line, then wrote a research protocol and trialled it.</li>
+    </ol>
+
+    <h3 class="h3-gap">Explore the repository</h3>
+    <div class="repo-cards">
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/sandbox/wearables-phq9"><code>sandbox/wearables-phq9/</code><span>Specification, agent instructions, oracle and scoring, example strategies</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/agent"><code>agent/</code><span>Research protocol, overnight results, screening tool</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/analysis"><code>analysis/</code><span>Baseline scoring, overnight scores and run statistics</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/docs"><code>docs/</code><span>This page and the design notes</span><i aria-hidden="true">→</i></a>
     </div>
   </div>
 </section>
@@ -314,8 +337,8 @@
     <div class="team-top">
       <div>
         <p class="eyebrow">Team</p>
-        <h2>Built in two days</h2>
-        <p class="sub">At the BroadBox hackathon, on the Broad Institute's BroadBox sandbox starter, which provides the
+        <h2>Who built it</h2>
+        <p class="sub">Three people at the BroadBox hackathon, on the Broad Institute's BroadBox sandbox starter, which provides the
           runtime, the check and the scoring harness. The overnight agent runs were run and scored by the organisers.</p>
       </div>
       <ul class="people">
@@ -325,19 +348,6 @@
       </ul>
     </div>
 
-    <ol class="days">
-      <li><span class="mono">Day 1 · Dec 1</span><b>Design and build</b>Wrote the specification, generated the cohort and its hidden rule, added the decoys and passed the BroadBox check.</li>
-      <li><span class="mono">Overnight</span><b>18 agents run it</b>Each configuration got 100 assessments and six hours. Best score 0.871 against a ceiling of 0.878.</li>
-      <li><span class="mono">Day 2 · Dec 2</span><b>Read the notebooks, test a protocol</b>Found the subgroup reversal as the dividing line, then wrote a research protocol and trialled it.</li>
-    </ol>
-
-    <h3 class="h3-gap">Explore the repository</h3>
-    <div class="repo-cards">
-      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/sandbox/wearables-phq9"><code>sandbox/wearables-phq9/</code><span>Specification, agent instructions, oracle and scoring, example strategies</span><i aria-hidden="true">→</i></a>
-      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/agent"><code>agent/</code><span>Research protocol, overnight results, screening tool</span><i aria-hidden="true">→</i></a>
-      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/analysis"><code>analysis/</code><span>Baseline scoring, overnight scores and run statistics</span><i aria-hidden="true">→</i></a>
-      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/docs"><code>docs/</code><span>This page and the design notes</span><i aria-hidden="true">→</i></a>
-    </div>
   </div>
 </section>
 
