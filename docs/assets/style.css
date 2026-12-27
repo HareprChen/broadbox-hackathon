@@ -368,3 +368,4 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 /* No single word left alone on a line */
 h1, h2, h3 { text-wrap: balance; }
 p, li, .sub, .lede, .note, .insight span, .limits span, .callout span { text-wrap: pretty; }
+.nowrap { white-space: nowrap; font-style: normal; }
