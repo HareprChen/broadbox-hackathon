@@ -346,3 +346,22 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
   .nav-links { gap: 14px; }
   .nav-links a { font-size: 13px; }
 }
+
+/* Interviewer pass: findings, role, limitations */
+.findings { margin-top: 0; }
+.findings .insight b { font-size: 20px; }
+.role { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 26px; scroll-margin-top: 80px; }
+.role-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.role-head .eyebrow { margin: 0 0 2px; }
+.role-head .avatar { flex-shrink: 0; }
+.role-head h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+.role-list { margin: 0; padding: 0 0 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; font-size: 14.5px; color: var(--ink-2); }
+.role-list b { color: var(--ink); }
+.limits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.limits > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: 14px; color: var(--ink-2); }
+.limits b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 6px; }
+.next { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); font-size: 15px; }
+.people small { color: var(--ink-3); font-size: 12.5px; line-height: 1.4; margin-top: -6px; }
+@media (max-width: 980px) { .limits { grid-template-columns: 1fr 1fr; } .role-list { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .limits { grid-template-columns: 1fr; } }
+.h3-first { margin: 8px 0 14px; font-size: 22px; letter-spacing: -.02em; }

@@ -16,6 +16,21 @@ checks the data finds out.
 > Built in two days at the BroadBox hackathon (Broad Institute, December 2026) by **Harper Chen**, **Pegah
 > Emdad** and **Sarala Sharma**. All data are simulated. No real participants. Not a clinical tool.
 
+## My role (Harper Chen)
+
+- **Specification**: drafted the sandbox specification from the team proposal (cohort size, assessment budget,
+  held-out split, the two scores).
+- **Sandbox engineering**: wrote the oracle and scoring code, settings, public measures table, example and refused
+  requests, and two scripted baseline strategies; passed the BroadBox check with no hard failure.
+- **Integration and leakage control**: rebuilt the sandbox on the team's cohort and kept the answer key out of
+  the repository, so an agent that reads the repo cannot see the answers.
+- **Results**: presented the overnight results and the notebook analysis.
+- **After the event**: re-ran the baselines over 50 random draws, compiled the 18 runs, built this repository and
+  the project page.
+
+Pegah Emdad worked on the hidden rule and the PHQ-9 generation; Sarala Sharma built the cohort and decoys and
+wrote the Day 2 protocol and screening tool.
+
 ## Highlights
 
 | | |
@@ -24,8 +39,8 @@ checks the data finds out.
 | **Scoring** | Spearman rank correlation on the held-out totals (main) · AUROC for PHQ-9 ≥ 10 · reviewers read the explanation |
 | **Hidden structure** | U-shaped sleep · resting HR and HRV each with their own effect · mobility and social contact that reverse between workers and students · 11 decoys |
 | **Overnight** | 18 agent configurations: best 0.871 (GPT-6.2 Astra, max effort), against a ceiling of 0.878; 8 beat our 0.728 reference strategy |
-| **Dividing line** | every agent but one found the cardiac pair; only 8 of 17 found the subgroup reversal |
-| **Day 2** | our research protocol lifted Claude Sonnet 5.5 from 0.569 (reversal missed) to 0.859 (found), but only at max effort |
+| **Dividing line** | only 8 of 17 found the subgroup reversal; all 8 scored ≥ 0.816, every agent that missed it scored below the reference |
+| **Day 2** | in one local trial with our protocol at max effort, Claude Sonnet 5.5 found the reversal and scored 0.859 (0.569 overnight without it); at low effort the protocol made no difference |
 
 ## How the sandbox works
 
@@ -111,8 +126,9 @@ private files. All used 100 of 100 assessments. Random answers reach 0.109 (95th
 or contacts. Blank costs were not reported.
 
 - **The top seven tie.** 0.844 to 0.871 are within 0.05 of each other.
-- **Effort mattered more than the model.** Claude Opus 5.5 scored 0.857 at max effort and 0.437 at low effort;
-  GPT-6.2 Astra 0.871 against 0.531.
+- **Within each model, higher effort scored higher.** Claude Opus 5.5 scored 0.857 at max effort and 0.437 at
+  low effort; GPT-6.2 Astra 0.871 against 0.531. Each configuration ran once, so this is a pattern rather than a
+  measured effect.
 - **Cost did not track quality.** DeepSeek V4.1 Flash reached 0.861 for four cents.
 - **Three requests were refused**: one for a held-out participant, one before the required notebook entry, one
   over budget.
@@ -140,8 +156,8 @@ strategy rather than a cause. Run statistics are in [`analysis/overnight.json`](
 
 We wrote a research protocol that makes the agent hold back a random reserve, explore every subgroup, screen for
 curves and opposite slopes, and score itself honestly. We tried it on Claude Sonnet 5.5, which had missed the
-reversal overnight. These were local trials on a team member's machine, where the agent could read files, so
-the scores are only a rough look.
+reversal overnight. These were single local trials on a team member's machine, where the agent could read files,
+so they do not compare like for like with the overnight runs and are a first look rather than a result.
 
 | Run | Rank correlation | Clinical AUROC | Own estimate vs real | Time | Found the reversal |
 |---|---:|---:|---:|---:|:-:|
@@ -161,6 +177,17 @@ curves, and slopes that cancel when subgroups are pooled, in any labelled table:
 ```bash
 python agent/tools/screen.py labelled.csv phq9 participant
 ```
+
+## Limitations and next steps
+
+- **Simulated data.** Real wearable studies have weaker signals, missing data and drift; absolute scores here are
+  higher than they would be on real data.
+- **One run per configuration.** Model and effort comparisons are patterns; 3–5 reruns each would give intervals.
+- **Day 2 setup differs.** The protocol trials ran locally with file access; the next step is to run the protocol
+  on the overnight setup across several models and both efforts.
+- **Time is confounded.** Experimenting time tracks the score, but low effort is both faster and weaker.
+- **One world.** New seeds, a weaker signal and a different twist would check that agents discover the rule rather
+  than tune to this one.
 
 ## Repository layout
 

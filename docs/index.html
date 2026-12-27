@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wearables → PHQ-9 · Does an AI agent discover the science, or recall it?</title>
 <meta name="description" content="A BroadBox science sandbox: can an AI agent learn how passively sensed behavior relates to depression from only 100 PHQ-9 assessments, or does it just recite the textbook?">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Does an AI agent discover the science, or recall it?">
+<meta property="og:description" content="A science sandbox for AI agents: 1,000 simulated smartwatch wearers, 100 PHQ-9 assessments, a hidden rule that reverses by subgroup. 18 agents ran it overnight; the best scored 0.871 against a ceiling of 0.878.">
+<meta property="og:url" content="https://hareprchen.github.io/broadbox-hackathon/">
+<meta property="og:image" content="https://hareprchen.github.io/broadbox-hackathon/assets/preview-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -22,7 +28,7 @@
       <a href="#leaderboard">Leaderboard</a>
       <a href="#notebooks">Notebooks</a>
       <a href="#day2">Day 2</a>
-      <a href="#explore">Explore</a>
+      <a href="#limits">Limitations</a>
     </nav>
     <a class="btn btn-ghost" href="https://github.com/HareprChen/broadbox-hackathon">GitHub</a>
   </div>
@@ -41,7 +47,7 @@
         checks. Part of our hidden rule doesn't follow the textbook: it holds for workers and reverses for students.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#leaderboard">See the results</a>
-        <a class="btn btn-ghost" href="#how">How the sandbox works</a>
+        <a class="btn btn-ghost" href="#role">My role</a>
       </div>
     </div>
     <div class="hero-card" aria-label="Overnight result at a glance">
@@ -60,11 +66,34 @@
     <h2>What we did in two days</h2>
     <p class="sub">We designed a sandbox that separates discovering from recalling, watched 18 AI agents try it
       overnight, then studied how the best ones worked and tested whether a research protocol helps the rest.</p>
+    <h3 class="h3-first">Key findings</h3>
+    <div class="insights findings">
+      <div class="insight"><b>0.871</b><span>The best agent came within 0.01 of the ceiling. A no-AI reference strategy reached 0.728, so the top agents found structure, not just a better fit.</span></div>
+      <div class="insight"><b>8 / 17</b><span>The subgroup reversal split the field: only 8 of 17 reviewed agents found it. All 8 scored 0.816 or more; every agent that missed it scored below the reference.</span></div>
+      <div class="insight"><b>Effort &gt; model</b><span>Within the same model, max effort beat low effort every time (e.g. Opus 0.857 vs 0.437). One run per setting, so this is a pattern, not a measured effect.</span></div>
+      <div class="insight"><b>Process</b><span>Strong agents worked in batches, held back a random reserve and checked themselves. Weak ones spent all 100 assessments at once and fitted one model.</span></div>
+    </div>
+
+    <h3 class="h3-gap">Timeline</h3>
     <ol class="days days-top">
       <li><span class="mono">Day 1 · Dec 1</span><b>Design and build</b>Wrote the specification, generated the cohort and its hidden rule, added the decoys and passed the BroadBox check.</li>
       <li><span class="mono">Overnight</span><b>18 agents run it</b>Each configuration got 100 assessments and six hours. Best score 0.871 against a ceiling of 0.878.</li>
       <li><span class="mono">Day 2 · Dec 2</span><b>Read the notebooks, test a protocol</b>Found the subgroup reversal as the dividing line, then wrote a research protocol and trialled it.</li>
     </ol>
+
+    <div class="role" id="role">
+      <div class="role-head">
+        <span class="avatar a3">HC</span>
+        <div><p class="eyebrow">My role</p><h3>Harper Chen: sandbox build, results analysis, this portfolio</h3></div>
+      </div>
+      <ul class="role-list">
+        <li><b>Specification.</b> Drafted the sandbox specification from the team proposal: cohort size, assessment budget, held-out split and the two scores.</li>
+        <li><b>Sandbox engineering.</b> Wrote the oracle and scoring code, the settings, the public measures table, example and refused requests, and two scripted baseline strategies; passed the BroadBox check with no hard failure.</li>
+        <li><b>Integration and leakage control.</b> Rebuilt the sandbox on the team's cohort and kept the answer key out of the repository, so an agent that reads the repo cannot see the answers.</li>
+        <li><b>Results.</b> Presented the overnight results and the notebook analysis at the final presentation.</li>
+        <li><b>After the event.</b> Re-ran the baselines over 50 random draws, compiled the 18 runs and built this page and repository.</li>
+      </ul>
+    </div>
 
     <h3 class="h3-gap">Explore the repository</h3>
     <div class="repo-cards">
@@ -184,10 +213,10 @@
 <section id="leaderboard" class="section alt">
   <div class="wrap">
     <p class="eyebrow">Overnight · 18 agent configurations</p>
-    <h2>Top agents beat our reference. Effort mattered more than the model.</h2>
+    <h2>Top agents beat our reference. Within each model, higher effort scored higher.</h2>
     <p class="sub">Each configuration played the sandbox once on BroadBox's machines, with a 6-hour limit, without seeing
       our private files. All used 100 of 100 assessments. Rank correlation on the 300 held-out participants; differences
-      of 0.05 or less are noise.</p>
+      of 0.05 or less are noise. One run per configuration, so single rankings can move on a rerun.</p>
     <div class="filters" role="group" aria-label="Filter by effort">
       <button class="chip active" data-lb="all">All 18</button>
       <button class="chip" data-lb="max">Max effort</button>
@@ -273,11 +302,11 @@
 <section id="day2" class="section alt">
   <div class="wrap">
     <p class="eyebrow">Day 2 · Does a research protocol help?</p>
-    <h2>Our protocol lifted Sonnet from missing the reversal to 0.859, but only at max effort</h2>
+    <h2>With our protocol at max effort, Sonnet found the reversal and reached 0.859 in a local trial</h2>
     <p class="sub">We wrote a research protocol that makes the agent hold back a random reserve, explore every subgroup,
       screen for curves and opposite slopes, and score itself honestly. We tried it on Claude Sonnet 5.5, which missed
-      the reversal overnight at 0.569. Local trials on one team member's machine, where the agent could read files, so
-      the scores are a rough look.</p>
+      the reversal overnight at 0.569. These were single local trials on one team member's machine, where the agent could
+      read files, so they are not directly comparable with the overnight scores and are a first look, not a result.</p>
     <div class="d2-stats">
       <div><b class="mono accent">0.859</b><span>best rank correlation<br>Sonnet 5.5 max + protocol v2</span></div>
       <div><b class="mono">0.911</b><span>its clinical AUROC<br>ceiling 0.92</span></div>
@@ -332,7 +361,27 @@
   </div>
 </section>
 
-<section id="team" class="section alt">
+<section id="limits" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Limitations and next steps</p>
+    <h2>What these results do and don't show</h2>
+    <p class="sub">A two-day hackathon gives a first look. These are the caveats we would raise ourselves, and what we would run next.</p>
+    <div class="limits">
+      <div><b>Simulated data</b><span>The cohort and its rule are invented. Real wearable studies have weaker signals, missing data and drift, so absolute scores here are higher than they would be on real data.</span></div>
+      <div><b>One run per configuration</b><span>Each model and effort setting ran once. Effort and model comparisons are patterns, not measured effects; repeated runs would give each an interval.</span></div>
+      <div><b>Day 2 trials differ in setup</b><span>The protocol trials ran locally with file access and were not scored by the organisers, so they do not compare like for like with the overnight runs.</span></div>
+      <div><b>Time is confounded</b><span>Experimenting time tracks the score (ρ 0.76), but low effort is both faster and weaker. It describes strategy; it does not show that more time causes better results.</span></div>
+    </div>
+    <h3 class="h3-gap">Next steps</h3>
+    <ol class="next">
+      <li>Rerun each configuration 3–5 times on BroadBox's machines to put intervals on the leaderboard.</li>
+      <li>Run the protocol on the overnight setup, without file access, across several models and both efforts.</li>
+      <li>Vary the world: new seeds, a weaker signal and a rule with a different twist, to check that agents discover the rule rather than tune to this one.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="team" class="section">
   <div class="wrap">
     <div class="team-top">
       <div>
@@ -342,9 +391,9 @@
           runtime, the check and the scoring harness. The overnight agent runs were run and scored by the organisers.</p>
       </div>
       <ul class="people">
-        <li><span class="avatar a3">HC</span><b>Harper Chen</b></li>
-        <li><span class="avatar a1">PE</span><b>Pegah Emdad</b></li>
-        <li><span class="avatar a2">SS</span><b>Sarala Sharma</b></li>
+        <li><span class="avatar a3">HC</span><b>Harper Chen</b><small>Sandbox build, results analysis, portfolio</small></li>
+        <li><span class="avatar a1">PE</span><b>Pegah Emdad</b><small>Hidden rule and PHQ-9 generation</small></li>
+        <li><span class="avatar a2">SS</span><b>Sarala Sharma</b><small>Cohort, decoys, Day 2 protocol</small></li>
       </ul>
     </div>
 
