@@ -13,8 +13,8 @@ checks the data finds out.
 
 ![Project page](docs/assets/preview-hero.jpg)
 
-> Built in two days at the BroadBox hackathon (Broad Institute, December 2026) by **Pegah Emdad**, **Sarala
-> Sharma** and **Harper Chen**. All data are simulated. No real participants. Not a clinical tool.
+> Built in two days at the BroadBox hackathon (Broad Institute, December 2026) by **Harper Chen**, **Pegah
+> Emdad** and **Sarala Sharma**. All data are simulated. No real participants. Not a clinical tool.
 
 ## Highlights
 
