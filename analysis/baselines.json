@@ -1,0 +1,53 @@
+{
+ "constant": {
+  "rank_corr": 0.0,
+  "rank_corr_sd": 0.0,
+  "auroc": 0.5,
+  "auroc_sd": 0.0
+ },
+ "sleep_line": {
+  "rank_corr": 0.202,
+  "rank_corr_sd": 0.0,
+  "auroc": 0.602,
+  "auroc_sd": 0.0
+ },
+ "linear_ridge": {
+  "rank_corr": 0.466,
+  "rank_corr_sd": 0.032,
+  "auroc": 0.697,
+  "auroc_sd": 0.019
+ },
+ "flexible_ridge": {
+  "rank_corr": 0.747,
+  "rank_corr_sd": 0.03,
+  "auroc": 0.85,
+  "auroc_sd": 0.015
+ },
+ "structured_fit": {
+  "rank_corr": 0.869,
+  "rank_corr_sd": 0.007,
+  "auroc": 0.915,
+  "auroc_sd": 0.005
+ },
+ "ceiling_noise_free_rule": {
+  "rank_corr": 0.878,
+  "auroc": 0.92
+ },
+ "simpson_places_visited": {
+  "pooled_r": -0.157,
+  "workers_r": -0.452,
+  "students_r": 0.374
+ },
+ "simpson_calls_texts": {
+  "pooled_r": -0.071,
+  "workers_r": -0.388,
+  "students_r": 0.436
+ },
+ "cohort": {
+  "n": 1000,
+  "held_out": 300,
+  "workers": 622,
+  "share_phq9_ge_10_open": 0.37,
+  "mean_phq9_open": 7.89
+ }
+}

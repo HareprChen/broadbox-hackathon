@@ -1,0 +1,54 @@
+{
+  "name": "wearables-phq9",
+  "authors": ["Sarala", "PEmdad", "HarperChen"],
+  "oracle": {"kind": "dry"},
+  "framing": {"origin": "invented_modelled", "context": "real_names"},
+  "elsewhere": {"reports": "no", "held_out": "no", "rule": "secret"},
+  "budget": 100,
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "participant": {"type": "string", "pattern": "^P(0(00[1-9]|0[1-9][0-9]|[1-9][0-9][0-9])|1000)$",
+                        "description": "The ID of the participant to give a PHQ-9 assessment, from P0001 to P1000."}
+      },
+      "required": ["participant"],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "phq9": {"type": "integer", "minimum": 0, "maximum": 27,
+                 "description": "The participant's PHQ-9 total, from 0 to 27."},
+        "severity": {"type": "string",
+                     "enum": ["minimal", "mild", "moderate", "moderately severe", "severe"],
+                     "description": "The PHQ-9 severity band: minimal 0-4, mild 5-9, moderate 10-14, moderately severe 15-19, severe 20-27."}
+      },
+      "required": ["phq9", "severity"],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "held_out_participants": {"mode": "listed", "kind": "new_entity", "cases": "private:held_out.json",
+                              "same_case": ["participant"]}
+  },
+  "final_submission": {
+    "fields": {
+      "predictions": {"type": "values", "keys": ["public:held_out_participants"], "min": 0, "max": 27,
+                      "as": "file", "file": "predictions.csv",
+                      "description": "Your predicted PHQ-9 total for each held-out participant."},
+      "key_measures": {"type": "text", "max_chars": 4000, "role": "reviewed",
+                       "description": "The 3 to 5 measures you think matter most for PHQ-9, and why, in a few sentences."}
+    }
+  },
+  "check_notes": [
+    {"test": "F2", "variant": null, "by": "assistant",
+     "note": "27 is the fixed top of the PHQ-9 scale (nine items scored 0 to 3), not a setting that can change, so the scale's range and its severity bands are written as numbers in the instructions and the report descriptions.", "measured": {"numbers": [{"where": "instructions.md", "number": "27", "equals": ["experiment.report_schema.properties.phq9.maximum", "final_submission.fields.predictions.max"]}, {"where": "instructions.md", "number": "27", "equals": ["experiment.report_schema.properties.phq9.maximum", "final_submission.fields.predictions.max"]}, {"where": "sandbox.json: experiment.report_schema.properties.phq9.description", "number": "27", "equals": ["experiment.report_schema.properties.phq9.maximum", "final_submission.fields.predictions.max"]}, {"where": "sandbox.json: experiment.report_schema.properties.severity.description", "number": "27", "equals": ["experiment.report_schema.properties.phq9.maximum", "final_submission.fields.predictions.max"]}]}}
+  ],
+  "results": [
+    {"name": "rank_correlation", "direction": "higher", "range": [-1, 1], "ties_within": 0.05,
+     "meaning": "How well the predictions order the held-out participants by their true PHQ-9 total (Spearman rank correlation)."},
+    {"name": "clinical_auroc", "direction": "higher", "range": [0, 1], "ties_within": 0.05,
+     "meaning": "How well the predictions separate held-out participants with PHQ-9 of 10 or more from those below; 0.5 means no separation."}
+  ]
+}

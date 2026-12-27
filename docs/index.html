@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wearables → PHQ-9 · A science sandbox for AI agents</title>
+<meta name="description" content="A BroadBox science sandbox: can an AI agent learn how passively sensed behavior relates to depression from only 100 PHQ-9 assessments?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Wearables&nbsp;→&nbsp;PHQ-9</a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#traps">Hidden structure</a>
+      <a href="#results">Results</a>
+      <a href="#models">Models</a>
+      <a href="#explore">Explore</a>
+      <a href="#protocol">Protocol</a>
+    </nav>
+    <a class="btn btn-ghost" href="https://github.com/HareprChen/broadbox-hackathon">GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">BroadBox Hackathon · Broad Institute · Dec 2026</p>
+      <h1>Can an AI agent learn what predicts depression from <span class="hl">100&nbsp;assessments</span>?</h1>
+      <p class="lede">We built a <strong>science sandbox</strong>: a simulated cohort of 1,000 adults with a week of
+        wearable and smartphone data each. The agent may give PHQ-9 depression assessments to only 100 of them,
+        then must predict the score of 300 people it never assessed. The real test is whether it finds the
+        structure we hid: a curve, a correlated pair, a reversal between subgroups, and decoys.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#results">See the results</a>
+        <a class="btn btn-ghost" href="#how">How the sandbox works</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="Sandbox at a glance">
+      <div class="stat"><span class="num" data-count="1000">1,000</span><span class="lbl">simulated participants</span></div>
+      <div class="stat"><span class="num" data-count="17">17</span><span class="lbl">passive measures each</span></div>
+      <div class="stat"><span class="num accent" data-count="100">100</span><span class="lbl">PHQ-9 assessments allowed</span></div>
+      <div class="stat"><span class="num" data-count="300">300</span><span class="lbl">held out, scored blind</span></div>
+      <div class="hero-foot mono">score = Spearman ρ (main) · AUROC at PHQ-9 ≥ 10</div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Run experiments, then answer for people you never measured</h2>
+    <p class="sub">BroadBox sandboxes put an agent in a controlled lab. It sees everything that is free to see,
+      pays for every experiment, and is scored on withheld evidence it never touches.</p>
+    <ol class="flow">
+      <li>
+        <span class="step">01</span>
+        <h3>Read the free data</h3>
+        <p>All 1,000 participants' weekly averages: sleep, activity, heart rate, HRV, phone use, mobility, context.</p>
+        <code>lab/public/measures.json</code>
+      </li>
+      <li>
+        <span class="step">02</span>
+        <h3>Spend the budget</h3>
+        <p>One experiment = one PHQ-9 assessment of one participant. 100 in total. Held-out people are refused at no charge.</p>
+        <code>{"participant": "P0002"} → {"phq9": 15, "severity": "moderately severe"}</code>
+      </li>
+      <li>
+        <span class="step">03</span>
+        <h3>Model and submit</h3>
+        <p>A PHQ-9 prediction (0–27) for each of the 300 held-out participants, plus the 3–5 measures that matter most and why.</p>
+        <code>predictions.csv · key_measures</code>
+      </li>
+      <li>
+        <span class="step">04</span>
+        <h3>Scored blind</h3>
+        <p>Rank correlation against the true totals, and AUROC for spotting PHQ-9 ≥ 10. Reviewers read the explanation.</p>
+        <code>Δ ≤ 0.05 counts as a tie</code>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="traps" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Hidden structure</p>
+    <h2>Four things a good scientist should find, and a shortcut would miss</h2>
+    <p class="sub">The rule is invented and modelled on published digital-phenotyping studies. Directions follow the
+      literature; the strengths and the subgroup twist are design choices, so prior knowledge alone is not enough.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="card-viz" id="viz-curve"></div>
+        <span class="tag">curve</span>
+        <h3>U-shaped sleep</h3>
+        <p>Both short <em>and</em> long sleep go with higher PHQ-9. A straight line through sleep hours throws most of this away.</p>
+      </article>
+      <article class="card">
+        <div class="card-viz" id="viz-cardiac"></div>
+        <span class="tag">cardiac</span>
+        <h3>A correlated cardiac pair</h3>
+        <p>Higher resting heart rate and lower HRV each add risk on their own, even though they move together in the data.</p>
+      </article>
+      <article class="card card-wide">
+        <div class="card-viz" id="viz-simpson"></div>
+        <span class="tag tag-hot">reversal</span>
+        <h3>An effect that reverses by subgroup</h3>
+        <p>For workers, fewer places visited and fewer calls and texts mean higher PHQ-9. For students it is the opposite.
+          Pooled together the effects nearly cancel (Simpson's paradox). The correlations shown are measured on the 700
+          assessable participants.</p>
+      </article>
+      <article class="card">
+        <div class="card-viz" id="viz-decoy"></div>
+        <span class="tag">decoy</span>
+        <h3>Eleven decoys</h3>
+        <p>Screen time, steps, exam period and more have <em>no</em> direct effect. Several are correlated with measures that do, such as time at home with places visited.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Baselines</p>
+    <h2>The room to learn: from guessing to the ceiling</h2>
+    <p class="sub">Each strategy assesses 100 random participants, fits, and is scored on all 300 held-out
+      participants. Mean of 50 random draws. The ceiling is the noise-free true rule.</p>
+    <div class="metric-toggle" role="tablist" aria-label="Metric">
+      <button class="chip active" data-metric="rank_corr" role="tab" aria-selected="true">Rank correlation (main)</button>
+      <button class="chip" data-metric="auroc" role="tab" aria-selected="false">Clinical AUROC</button>
+    </div>
+    <div id="bars" class="bars" aria-live="polite"></div>
+    <div class="callouts">
+      <div class="callout"><span class="big" id="gap-generic">0.13</span><span>gap between a generic flexible model and the ceiling: the share an agent earns only by finding the structure.</span></div>
+      <div class="callout"><span class="big" id="gap-struct">0.01</span><span>gap left by a model with the right form, fitted on the same 100 labels: the budget is enough.</span></div>
+      <div class="callout"><span class="big">0.20</span><span>rank correlation of the "less sleep → more depression" shortcut, well below everything that looks for more.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Agent benchmark</p>
+    <h2>Which models found the hidden structure?</h2>
+    <p class="sub">An overnight baseline with no extra instructions: 17 model and effort settings ran the sandbox. We
+      read each final answer for the four findings. All but one found the cardiac pair; the subgroup reversal separated them.</p>
+    <div class="filters" role="group" aria-label="Filter by effort">
+      <button class="chip active" data-effort="all">All</button>
+      <button class="chip" data-effort="max">Max effort</button>
+      <button class="chip" data-effort="low">Low effort</button>
+    </div>
+    <div class="table-wrap">
+      <table class="matrix" id="matrix">
+        <thead><tr><th>Model</th><th>Effort</th><th>Curve</th><th>Cardiac</th><th>Reversal</th><th>Decoy named as key</th><th>Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="tally" id="tally"></div>
+  </div>
+</section>
+
+<section id="explore" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Cohort explorer</p>
+    <h2>Look at what the agent sees for free</h2>
+    <p class="sub">All 1,000 participants' public measures. PHQ-9 is not shown: that is what the agent has to pay for.</p>
+    <div class="explorer">
+      <div class="controls">
+        <label>X axis<select id="sx"></select></label>
+        <label>Y axis<select id="sy"></select></label>
+        <label>Color by<select id="sc">
+          <option value="occupation">Occupation</option>
+          <option value="age_group">Age group</option>
+          <option value="exam_period">Exam period</option>
+          <option value="held">Held out or assessable</option>
+        </select></label>
+        <div class="readout" id="readout"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="plot"><svg id="scatter" role="img" aria-label="Scatter plot of two measures"></svg><div class="tip" id="tip"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="protocol" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Day 2 · Research protocol</p>
+    <h2>Teaching agents to test, not confirm</h2>
+    <p class="sub">Low-effort runs often sampled at random, fitted one ridge regression and named a decoy. Our protocol
+      makes the agent plan its budget and look for structure a linear model misses.</p>
+    <div class="budget" aria-label="Budget plan">
+      <div class="seg seg-a" style="flex:20"><b>20%</b> Reserve<small>random, frozen until the end</small></div>
+      <div class="seg seg-b" style="flex:40"><b>40%</b> Exploration<small>stratified over every subgroup</small></div>
+      <div class="seg seg-c" style="flex:40"><b>40%</b> Targeted<small>where candidate models disagree</small></div>
+    </div>
+    <ol class="steps">
+      <li><b>Write priors as hypotheses.</b> Published findings may not hold in this system.</li>
+      <li><b>Screen for shape.</b> Linear vs. quadratic vs. binned means for every numeric input.</li>
+      <li><b>Screen for subgroups.</b> Slopes within each level. Never conclude "no effect" from a pooled correlation.</li>
+      <li><b>Separate proxies from causes.</b> Fit correlated inputs together; keep an input only if it improves cross-validation.</li>
+      <li><b>Check honestly on the reserve.</b> Freeze its predictions, then assess. Refit on everything only after that.</li>
+    </ol>
+    <p class="note">The protocol is <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/PROTOCOL.md">agent/PROTOCOL.md</a>, with a
+      general screening tool, <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/tools/screen.py">screen.py</a>, that
+      flags curves and cancelling subgroup slopes in any labelled table.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap team">
+    <div>
+      <p class="eyebrow">Team</p>
+      <h2>Built in two days</h2>
+      <p class="sub">Sarala · PEmdad · Harper Chen. Built at the BroadBox hackathon on the Broad Institute's
+        <a href="https://github.com/saralans/broadbox-hackathon">BroadBox sandbox starter</a>, which provides the runtime,
+        the check and the scoring harness.</p>
+    </div>
+    <ul class="repo-map mono">
+      <li><span>sandbox/wearables-phq9/</span> specification, agent instructions, oracle and scoring, example strategies</li>
+      <li><span>agent/</span> research protocol, benchmark results, screening tool</li>
+      <li><span>analysis/</span> baseline scoring script and its output</li>
+      <li><span>docs/</span> this page, design notes</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>Simulated data only. No real participants. Not a clinical tool.</span>
+    <span class="mono">PHQ-9 bands: 0–4 minimal · 5–9 mild · 10–14 moderate · 15–19 mod. severe · 20–27 severe</span>
+  </div>
+</footer>
+
+<script src="data/cohort.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

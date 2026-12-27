@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# BroadBox run output and private answer keys (never commit)
+.broadbox/
+runs/
+private/
+local/
+*.private.tar.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
