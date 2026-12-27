@@ -309,21 +309,35 @@
   </div>
 </section>
 
-<section class="section alt">
-  <div class="wrap team">
-    <div>
-      <p class="eyebrow">Team</p>
-      <h2>Built in two days</h2>
-      <p class="sub">Pegah Emdad · Sarala Sharma · Harper Chen. Built at the BroadBox hackathon on the Broad Institute's
-        BroadBox sandbox starter, which provides the runtime, the check and the scoring harness. Overnight runs and
-        scores by the BroadBox organisers.</p>
+<section id="team" class="section alt">
+  <div class="wrap">
+    <div class="team-top">
+      <div>
+        <p class="eyebrow">Team</p>
+        <h2>Built in two days</h2>
+        <p class="sub">At the BroadBox hackathon, on the Broad Institute's BroadBox sandbox starter, which provides the
+          runtime, the check and the scoring harness. The overnight agent runs were run and scored by the organisers.</p>
+      </div>
+      <ul class="people">
+        <li><span class="avatar a1">PE</span><b>Pegah Emdad</b></li>
+        <li><span class="avatar a2">SS</span><b>Sarala Sharma</b></li>
+        <li><span class="avatar a3">HC</span><b>Harper Chen</b></li>
+      </ul>
     </div>
-    <ul class="repo-map mono">
-      <li><span>sandbox/wearables-phq9/</span> specification, agent instructions, oracle and scoring, example strategies</li>
-      <li><span>agent/</span> research protocol, benchmark results, screening tool</li>
-      <li><span>analysis/</span> baseline scoring, overnight results and run statistics</li>
-      <li><span>docs/</span> this page, design notes</li>
-    </ul>
+
+    <ol class="days">
+      <li><span class="mono">Day 1 · Dec 1</span><b>Design and build</b>Wrote the specification, generated the cohort and its hidden rule, added the decoys and passed the BroadBox check.</li>
+      <li><span class="mono">Overnight</span><b>18 agents run it</b>Each configuration got 100 assessments and six hours. Best score 0.871 against a ceiling of 0.878.</li>
+      <li><span class="mono">Day 2 · Dec 2</span><b>Read the notebooks, test a protocol</b>Found the subgroup reversal as the dividing line, then wrote a research protocol and trialled it.</li>
+    </ol>
+
+    <h3 class="h3-gap">Explore the repository</h3>
+    <div class="repo-cards">
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/sandbox/wearables-phq9"><code>sandbox/wearables-phq9/</code><span>Specification, agent instructions, oracle and scoring, example strategies</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/agent"><code>agent/</code><span>Research protocol, overnight results, screening tool</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/analysis"><code>analysis/</code><span>Baseline scoring, overnight scores and run statistics</span><i aria-hidden="true">→</i></a>
+      <a class="repo-card" href="https://github.com/HareprChen/broadbox-hackathon/tree/main/docs"><code>docs/</code><span>This page and the design notes</span><i aria-hidden="true">→</i></a>
+    </div>
   </div>
 </section>
 
