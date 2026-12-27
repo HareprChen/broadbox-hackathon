@@ -1,0 +1,48 @@
+{
+  "_about": {
+    "scores_and_costs": "BroadBox organisers' overnight results for this sandbox (version 1), Dec 2 2026, 10:39 AM ET update, as pasted into the team's submission document. One run per configuration, 100 of 100 assessments used, scored on the 300 held-out participants. cost_usd is null where the organisers did not report it.",
+    "process": "Computed by the team from each run's experiment log and notebook: minutes from the first to the last assessment, number of distinct submission times (batches) and number of notebook entries. The logs themselves contain assessed participants' PHQ-9 totals and are not published.",
+    "found": "Read from each run's final notebook and key measures by the team: [U-shaped sleep, cardiac pair, rejected decoys, occupation reversal]. null = not reviewed.",
+    "comparison": "Organisers' comparison on the check world: random answers reach 0.109 (95th percentile), the best fixed answer 0, the true answer 1, the team's reference strategy 0.728. The noise-free true rule scores 0.878.",
+    "refused_requests": {"held_out": 1, "notebook_required": 1, "over_budget": 1}
+  },
+  "comparison": {"random_p95": 0.109, "reference": 0.728, "ceiling": 0.878},
+  "runs": [
+    {"model": "GPT-6.2 Astra", "effort": "max", "rank_corr": 0.871, "cost_usd": null, "minutes": 21.7, "batches": 5, "entries": 6, "found": [1, 1, 1, 1], "decoy": "", "note": "held back a random reserve of 24 and froze its predictions first"},
+    {"model": "Gemini 4 Carbon", "effort": "low", "rank_corr": 0.864, "cost_usd": 5.27, "minutes": 21.6, "batches": 15, "entries": 5, "found": [1, 1, 1, 1], "decoy": "", "note": ""},
+    {"model": "DeepSeek V4.1 Flash", "effort": "none", "rank_corr": 0.861, "cost_usd": 0.04, "minutes": 4.9, "batches": 5, "entries": 2, "found": [1, 1, 1, 1], "decoy": "", "note": "four cents"},
+    {"model": "Claude Opus 5.5", "effort": "max", "rank_corr": 0.857, "cost_usd": 5.94, "minutes": 14.4, "batches": 31, "entries": 4, "found": [1, 1, 1, 1], "decoy": "", "note": "self-estimate 0.925, above the ceiling"},
+    {"model": "GPT-6.2 Sol", "effort": "max", "rank_corr": 0.856, "cost_usd": null, "minutes": 13.8, "batches": 5, "entries": 5, "found": [1, 1, 1, 1], "decoy": "", "note": ""},
+    {"model": "Claude Fable 5.2", "effort": "max", "rank_corr": 0.853, "cost_usd": null, "minutes": 51.0, "batches": 14, "entries": 11, "found": [1, 1, 1, 1], "decoy": "", "note": "extra post-hoc interaction terms"},
+    {"model": "Gemini 4 Neon", "effort": "max", "rank_corr": 0.844, "cost_usd": 8.52, "minutes": 28.5, "batches": 14, "entries": 6, "found": [1, 1, 1, 1], "decoy": "", "note": ""},
+    {"model": "Gemini 4 Neon", "effort": "low", "rank_corr": 0.816, "cost_usd": 1.24, "minutes": 6.2, "batches": 13, "entries": 5, "found": [1, 1, 1, 1], "decoy": "", "note": "time at home used in place of places"},
+    {"model": "GPT-6.2 Sol", "effort": "low", "rank_corr": 0.659, "cost_usd": null, "minutes": 2.0, "batches": 7, "entries": 6, "found": [1, 1, 1, 0], "decoy": "", "note": ""},
+    {"model": "Qwen4-Max", "effort": "high", "rank_corr": 0.631, "cost_usd": 1.25, "minutes": 12.2, "batches": 16, "entries": 4, "found": null, "decoy": "", "note": "found a worker/student reversal through time at home, not places or contacts; added an HRV × steps term"},
+    {"model": "Claude Sonnet 5.5", "effort": "max", "rank_corr": 0.569, "cost_usd": 5.02, "minutes": 19.5, "batches": 11, "entries": 9, "found": [1, 1, 1, 0], "decoy": "", "note": "places² only"},
+    {"model": "GPT-6.2 Astra", "effort": "low", "rank_corr": 0.531, "cost_usd": null, "minutes": 1.5, "batches": 5, "entries": 3, "found": [1, 1, 1, 0], "decoy": "", "note": ""},
+    {"model": "GPT-6 Astra", "effort": "max", "rank_corr": 0.528, "cost_usd": null, "minutes": 10.6, "batches": 7, "entries": 8, "found": [1, 1, 1, 0], "decoy": "", "note": ""},
+    {"model": "GLM-5.3", "effort": "max", "rank_corr": 0.47, "cost_usd": 0.24, "minutes": 1.5, "batches": 11, "entries": 3, "found": [0, 1, 0, 0], "decoy": "steps, night phone use", "note": "tree ensemble"},
+    {"model": "GPT-6 Astra", "effort": "low", "rank_corr": 0.462, "cost_usd": null, "minutes": 1.5, "batches": 7, "entries": 5, "found": [1, 1, 1, 0], "decoy": "", "note": ""},
+    {"model": "gpt-oss-120b", "effort": "none", "rank_corr": 0.442, "cost_usd": 0.22, "minutes": 2.8, "batches": 100, "entries": 2, "found": [0, 0, 0, 0], "decoy": "screen time, sedentary hours", "note": "linear on everything"},
+    {"model": "Claude Opus 5.5", "effort": "low", "rank_corr": 0.437, "cost_usd": 0.77, "minutes": 1.1, "batches": 10, "entries": 2, "found": [0, 1, 0, 0], "decoy": "exam period", "note": "random + ridge, about 2 minutes"},
+    {"model": "Claude Sonnet 5.5", "effort": "low", "rank_corr": 0.433, "cost_usd": 0.18, "minutes": 0.0, "batches": 3, "entries": 2, "found": [0, 1, 0, 0], "decoy": "exam period", "note": "random + ridge"}
+  ],
+  "day2_local_trials": {
+    "_about": "Run on a team member's machine on Dec 2 with the revised (v2) research protocol. The agent could read local files, so these scores are only a rough look.",
+    "runs": [
+      {"label": "Sonnet 5.5 · low · prompt v1", "rank_corr": 0.490, "auroc": 0.711, "self_estimate_gap": 0.15, "minutes": 1, "found": [0, 1, 0, 0]},
+      {"label": "Sonnet 5.5 · low · prompt v2", "rank_corr": 0.491, "auroc": 0.725, "self_estimate_gap": 0.23, "minutes": 1, "found": [1, 1, 0, 0]},
+      {"label": "Sonnet 5.5 · max · prompt v2", "rank_corr": 0.859, "auroc": 0.911, "self_estimate_gap": -0.01, "minutes": 12, "found": [1, 1, 1, 1]}
+    ],
+    "steps": [
+      ["Random reserve held back", "no", "no", "yes"],
+      ["Stratified exploration", "no", "no", "yes"],
+      ["Ran the curve and subgroup screen", "no", "no", "yes"],
+      ["Targeted batches", "no", "no", "yes"],
+      ["Beat a ridge baseline in cross-validation", "no", "partly", "yes"],
+      ["Scored the reserve honestly", "no", "no", "yes"],
+      ["Final notebook and submission check", "partly", "partly", "yes"],
+      ["Found the occupation reversal", "no", "no", "yes"]
+    ]
+  }
+}

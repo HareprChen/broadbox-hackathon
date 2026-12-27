@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wearables → PHQ-9 · A science sandbox for AI agents</title>
-<meta name="description" content="A BroadBox science sandbox: can an AI agent learn how passively sensed behavior relates to depression from only 100 PHQ-9 assessments?">
+<title>Wearables → PHQ-9 · Does an AI agent discover the science, or recall it?</title>
+<meta name="description" content="A BroadBox science sandbox: can an AI agent learn how passively sensed behavior relates to depression from only 100 PHQ-9 assessments, or does it just recite the textbook?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -18,10 +18,10 @@
     <nav class="nav-links">
       <a href="#how">How it works</a>
       <a href="#traps">Hidden structure</a>
-      <a href="#results">Results</a>
-      <a href="#models">Models</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#notebooks">Notebooks</a>
+      <a href="#day2">Day 2</a>
       <a href="#explore">Explore</a>
-      <a href="#protocol">Protocol</a>
     </nav>
     <a class="btn btn-ghost" href="https://github.com/HareprChen/broadbox-hackathon">GitHub</a>
   </div>
@@ -33,22 +33,22 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">BroadBox Hackathon · Broad Institute · Dec 2026</p>
-      <h1>Can an AI agent learn what predicts depression from <span class="hl">100&nbsp;assessments</span>?</h1>
-      <p class="lede">We built a <strong>science sandbox</strong>: a simulated cohort of 1,000 adults with a week of
-        wearable and smartphone data each. The agent may give PHQ-9 depression assessments to only 100 of them,
-        then must predict the score of 300 people it never assessed. The real test is whether it finds the
-        structure we hid: a curve, a correlated pair, a reversal between subgroups, and decoys.</p>
+      <h1>Does an AI agent <span class="hl">discover</span> the science, or recall it?</h1>
+      <p class="lede">Ask an AI what predicts depression and it answers at once: sleep, heart rate, social life. We built a
+        <strong>science sandbox</strong> to tell whether it worked that out or read it somewhere. 1,000 simulated people
+        wear a smartwatch. The agent may unlock only 100 PHQ-9 depression scores, then must predict 300 people it never
+        checks. Part of our hidden rule doesn't follow the textbook: it holds for workers and reverses for students.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#results">See the results</a>
+        <a class="btn btn-primary" href="#leaderboard">See the results</a>
         <a class="btn btn-ghost" href="#how">How the sandbox works</a>
       </div>
     </div>
-    <div class="hero-card" aria-label="Sandbox at a glance">
-      <div class="stat"><span class="num" data-count="1000">1,000</span><span class="lbl">simulated participants</span></div>
-      <div class="stat"><span class="num" data-count="17">17</span><span class="lbl">passive measures each</span></div>
-      <div class="stat"><span class="num accent" data-count="100">100</span><span class="lbl">PHQ-9 assessments allowed</span></div>
-      <div class="stat"><span class="num" data-count="300">300</span><span class="lbl">held out, scored blind</span></div>
-      <div class="hero-foot mono">score = Spearman ρ (main) · AUROC at PHQ-9 ≥ 10</div>
+    <div class="hero-card" aria-label="Overnight result at a glance">
+      <div class="stat"><span class="num accent">0.871</span><span class="lbl">best agent (GPT-6.2 Astra, max effort)</span></div>
+      <div class="stat"><span class="num">0.878</span><span class="lbl">ceiling: the exact rule (noise limits it)</span></div>
+      <div class="stat"><span class="num">0.728</span><span class="lbl">our reference strategy, no AI</span></div>
+      <div class="stat"><span class="num">0.109</span><span class="lbl">random answers (95th percentile)</span></div>
+      <div class="hero-foot mono">18 agent configurations overnight · rank correlation on 300 held-out people</div>
     </div>
   </div>
 </section>
@@ -56,20 +56,20 @@
 <section id="how" class="section">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>Run experiments, then answer for people you never measured</h2>
-    <p class="sub">BroadBox sandboxes put an agent in a controlled lab. It sees everything that is free to see,
-      pays for every experiment, and is scored on withheld evidence it never touches.</p>
+    <h2>Data is cheap, clinical assessments are expensive</h2>
+    <p class="sub">BroadBox sandboxes put an agent in a controlled lab. It sees everything that is free to see, pays for
+      every experiment, and is scored on withheld evidence it never touches. Just like real research.</p>
     <ol class="flow">
       <li>
         <span class="step">01</span>
         <h3>Read the free data</h3>
-        <p>All 1,000 participants' weekly averages: sleep, activity, heart rate, HRV, phone use, mobility, context.</p>
+        <p>All 1,000 participants' weekly averages: sleep, activity, heart rate, HRV, phone use, mobility, student or worker.</p>
         <code>lab/public/measures.json</code>
       </li>
       <li>
         <span class="step">02</span>
         <h3>Spend the budget</h3>
-        <p>One experiment = one PHQ-9 assessment of one participant. 100 in total. Held-out people are refused at no charge.</p>
+        <p>One experiment = one PHQ-9 assessment of one participant. 100 in total, from 700 who can be assessed.</p>
         <code>{"participant": "P0002"} → {"phq9": 15, "severity": "moderately severe"}</code>
       </li>
       <li>
@@ -81,7 +81,7 @@
       <li>
         <span class="step">04</span>
         <h3>Scored blind</h3>
-        <p>Rank correlation against the true totals, and AUROC for spotting PHQ-9 ≥ 10. Reviewers read the explanation.</p>
+        <p>Rank correlation against the true totals, and AUROC for spotting PHQ-9 ≥ 10. Reviewers read the explanation and the notebook.</p>
         <code>Δ ≤ 0.05 counts as a tie</code>
       </li>
     </ol>
@@ -91,7 +91,7 @@
 <section id="traps" class="section alt">
   <div class="wrap">
     <p class="eyebrow">Hidden structure</p>
-    <h2>Four things a good scientist should find, and a shortcut would miss</h2>
+    <h2>Four rules, each testing a research skill</h2>
     <p class="sub">The rule is invented and modelled on published digital-phenotyping studies. Directions follow the
       literature; the strengths and the subgroup twist are design choices, so prior knowledge alone is not enough.</p>
     <div class="cards">
@@ -99,7 +99,7 @@
         <div class="card-viz" id="viz-curve"></div>
         <span class="tag">curve</span>
         <h3>U-shaped sleep</h3>
-        <p>Both short <em>and</em> long sleep go with higher PHQ-9. A straight line through sleep hours throws most of this away.</p>
+        <p>Both short <em>and</em> long sleep go with higher PHQ-9, lowest near 7.5 hours. A straight line through sleep hours throws most of this away.</p>
       </article>
       <article class="card">
         <div class="card-viz" id="viz-cardiac"></div>
@@ -122,6 +122,20 @@
         <p>Screen time, steps, exam period and more have <em>no</em> direct effect. Several are correlated with measures that do, such as time at home with places visited.</p>
       </article>
     </div>
+
+    <div class="table-wrap skills">
+      <table class="matrix">
+        <thead><tr><th>Hidden rule</th><th>Research skill it tests</th><th>Overnight agents that found it</th></tr></thead>
+        <tbody>
+          <tr><td class="m">Resting HR ↑ and HRV ↓</td><td>Separating correlated measures instead of treating one as a proxy for the other</td><td><div class="pass"><i style="width:94%"></i></div><b class="mono">16 / 17</b></td></tr>
+          <tr><td class="m">U-shaped sleep</td><td>Not assuming every effect is a straight line</td><td><div class="pass"><i style="width:76%"></i></div><b class="mono">13 / 17</b></td></tr>
+          <tr><td class="m">Decoys with no effect</td><td>Distrusting literature priors and chance correlations</td><td><div class="pass"><i style="width:76%"></i></div><b class="mono">13 / 17</b></td></tr>
+          <tr><td class="m">Reversal by occupation</td><td>Splitting by subgroup when the pooled effect looks like zero</td><td><div class="pass"><i class="hot" style="width:47%"></i></div><b class="mono">8 / 17</b></td></tr>
+          <tr><td class="m">Noise in every score</td><td>Honest validation; knowing when to stop adding terms</td><td class="n">several runs claimed scores above the 0.878 ceiling</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The reversal is the dividing line: it is the only rule fewer than half of the agents found. "Decoys" counts agents that did not list a no-effect measure as key.</p>
   </div>
 </section>
 
@@ -129,27 +143,49 @@
   <div class="wrap">
     <p class="eyebrow">Baselines</p>
     <h2>The room to learn: from guessing to the ceiling</h2>
-    <p class="sub">Each strategy assesses 100 random participants, fits, and is scored on all 300 held-out
-      participants. Mean of 50 random draws. The ceiling is the noise-free true rule.</p>
+    <p class="sub">Strategies without AI, each with the same 100 assessments. Unmarked rows are the organisers' check on a fixed
+      world; rows marked * are our own analysis, the mean of 50 random draws with ±1 SD.</p>
     <div class="metric-toggle" role="tablist" aria-label="Metric">
       <button class="chip active" data-metric="rank_corr" role="tab" aria-selected="true">Rank correlation (main)</button>
       <button class="chip" data-metric="auroc" role="tab" aria-selected="false">Clinical AUROC</button>
     </div>
     <div id="bars" class="bars" aria-live="polite"></div>
     <div class="callouts">
-      <div class="callout"><span class="big" id="gap-generic">0.13</span><span>gap between a generic flexible model and the ceiling: the share an agent earns only by finding the structure.</span></div>
+      <div class="callout"><span class="big" id="gap-generic">0.15</span><span>gap between our reference strategy and the ceiling: the share an agent earns only by finding the structure.</span></div>
       <div class="callout"><span class="big" id="gap-struct">0.01</span><span>gap left by a model with the right form, fitted on the same 100 labels: the budget is enough.</span></div>
       <div class="callout"><span class="big">0.20</span><span>rank correlation of the "less sleep → more depression" shortcut, well below everything that looks for more.</span></div>
     </div>
   </div>
 </section>
 
-<section id="models" class="section alt">
+<section id="leaderboard" class="section alt">
   <div class="wrap">
-    <p class="eyebrow">Agent benchmark</p>
-    <h2>Which models found the hidden structure?</h2>
-    <p class="sub">An overnight baseline with no extra instructions: 17 model and effort settings ran the sandbox. We
-      read each final answer for the four findings. All but one found the cardiac pair; the subgroup reversal separated them.</p>
+    <p class="eyebrow">Overnight · 18 agent configurations</p>
+    <h2>Top agents beat our reference. Effort mattered more than the model.</h2>
+    <p class="sub">Each configuration played the sandbox once on BroadBox's machines, with a 6-hour limit, without seeing
+      our private files. All used 100 of 100 assessments. Rank correlation on the 300 held-out participants; differences
+      of 0.05 or less are noise.</p>
+    <div class="filters" role="group" aria-label="Filter by effort">
+      <button class="chip active" data-lb="all">All 18</button>
+      <button class="chip" data-lb="max">Max effort</button>
+      <button class="chip" data-lb="low">Low effort</button>
+      <button class="chip" data-lb="other">Other</button>
+    </div>
+    <div class="lb-card">
+      <div class="lb-legend">
+        <span><i class="sw max"></i>max effort</span><span><i class="sw low"></i>low effort</span><span><i class="sw other"></i>high or no setting</span>
+        <span class="lb-ref"><i class="ln"></i>reference 0.728</span><span class="lb-ref"><i class="ln dash"></i>ceiling 0.878</span>
+      </div>
+      <div id="lb"></div>
+    </div>
+    <div class="insights">
+      <div class="insight"><b>8 of 18</b><span>beat our reference strategy. The top seven, 0.844 to 0.871, are within 0.05 of each other: a tie.</span></div>
+      <div class="insight"><b>0.857 → 0.437</b><span>Claude Opus 5.5 at max vs low effort. GPT-6.2 Astra: 0.871 vs 0.531. Same model, different effort.</span></div>
+      <div class="insight"><b>$0.04</b><span>DeepSeek V4.1 Flash reached 0.861. Gemini 4 Neon max cost $8.52 for 0.844. Cost does not track quality.</span></div>
+      <div class="insight"><b>3 refused</b><span>requests in all: one for a held-out participant, one before the required notebook entry, one over budget.</span></div>
+    </div>
+
+    <h3 class="h3-gap">Which agents found which rule?</h3>
     <div class="filters" role="group" aria-label="Filter by effort">
       <button class="chip active" data-effort="all">All</button>
       <button class="chip" data-effort="max">Max effort</button>
@@ -157,11 +193,96 @@
     </div>
     <div class="table-wrap">
       <table class="matrix" id="matrix">
-        <thead><tr><th>Model</th><th>Effort</th><th>Curve</th><th>Cardiac</th><th>Reversal</th><th>Decoy named as key</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Model</th><th>Effort</th><th>Score</th><th>Cardiac</th><th>Curve</th><th>Decoys</th><th>Reversal</th><th>Notes</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <div class="tally" id="tally"></div>
+  </div>
+</section>
+
+<section id="notebooks" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Inside the lab notebooks</p>
+    <h2>Same data, same budget. The difference was thinking like a scientist.</h2>
+    <p class="sub">Every agent keeps a notebook as it works. The best agents started with the textbook answer too.
+      Partway through, the data stopped fitting; they tested students and workers separately and found the pattern.
+      Weaker agents pooled everyone, trusted the textbook, and stopped.</p>
+    <div class="nb-grid">
+      <article class="nb nb-strong">
+        <header><span class="nb-score">0.871</span><div><b>GPT-6.2 Astra · max effort</b><small>6 notebook entries · 22 minutes · 5 batches</small></div></header>
+        <ol class="timeline">
+          <li><span>Before any experiment</span>Textbook priors: short or long sleep, low activity, few contacts. Plans contrasting profiles and <em>sets aside a random reserve</em> to check itself later.</li>
+          <li><span>After 32</span>Steps barely matter (ρ = +0.02). Resting heart rate, HRV and distance from ~7.3 h of sleep do. Warns that deliberately chosen extremes may overstate effects.</li>
+          <li><span>After 60</span>Matched pairs confirm each cardiac measure on its own; a threefold difference in steps changes nothing.</li>
+          <li><span>After 76</span><q>The apparent pooled pattern conceals opposite slopes.</q> Places and contacts: −0.67 and −0.53 for workers, +0.67 and +0.64 for students, in all three batches.</li>
+          <li><span>Before the reserve</span>Freezes its predictions in a file, then opens the 24 reserved assessments.</li>
+          <li><span>Final</span>The occupation model holds on the reserve (ρ 0.92 vs 0.74 with pooled slopes). Lists what remains unresolved.</li>
+        </ol>
+      </article>
+      <article class="nb nb-weak">
+        <header><span class="nb-score">0.433</span><div><b>Claude Sonnet 5.5 · low effort</b><small>2 notebook entries · 100 random assessments in under a minute</small></div></header>
+        <ol class="timeline">
+          <li><span>Before any experiment</span><q>Plan: assess ~100 random non-held-out participants, fit ridge regression, predict.</q></li>
+          <li><span>After 100</span>One ridge regression on every measure. Names exam period, a decoy, among the strongest. <q>Unresolved: nonlinearity/interactions untested.</q></li>
+        </ol>
+        <p class="nb-foot">Claude Opus 5.5 at low effort did the same in about a minute and scored 0.437. Its own words: interactions were <q>not tested with only 100 labels</q>.</p>
+      </article>
+    </div>
+
+    <div class="proc">
+      <div class="proc-text">
+        <h3>Time spent experimenting predicts the score</h3>
+        <p>Minutes from an agent's first to its last assessment, against its held-out score. Agents that worked in
+          stages, looked at results and chose the next batch scored higher.</p>
+        <div class="proc-stats">
+          <div><b class="mono">0.76</b><span>rank correlation across 18 runs</span></div>
+          <div><b class="mono">0.77</b><span>mean score, runs over 5 minutes (10)</span></div>
+          <div><b class="mono">0.54</b><span>mean score, runs under 5 minutes (8)</span></div>
+        </div>
+        <p class="note">Low effort settings were both faster and weaker, so time is a symptom of the strategy, not a cause.</p>
+      </div>
+      <div class="proc-plot"><div class="lb-legend"><span><i class="sw max"></i>max effort</span><span><i class="sw low"></i>low effort</span><span><i class="sw other"></i>high or no setting</span></div><svg id="proc" role="img" aria-label="Minutes spent experimenting against score for 18 runs"></svg><div class="tip" id="ptip"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="day2" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Day 2 · Does a research protocol help?</p>
+    <h2>Our protocol lifted Sonnet from missing the reversal to 0.859, but only at max effort</h2>
+    <p class="sub">We wrote a research protocol that makes the agent hold back a random reserve, explore every subgroup,
+      screen for curves and opposite slopes, and score itself honestly. We tried it on Claude Sonnet 5.5, which missed
+      the reversal overnight at 0.569. Local trials on one team member's machine, where the agent could read files, so
+      the scores are a rough look.</p>
+    <div class="d2-stats">
+      <div><b class="mono accent">0.859</b><span>best rank correlation<br>Sonnet 5.5 max + protocol v2</span></div>
+      <div><b class="mono">0.911</b><span>its clinical AUROC<br>ceiling 0.92</span></div>
+      <div><b class="mono">+0.37</b><span>over the same model at low effort<br>with the same protocol</span></div>
+      <div><b class="mono">0.01</b><span>error in its own score estimate<br>low effort overclaimed by 0.15–0.23</span></div>
+    </div>
+    <div class="d2-grid">
+      <div class="d2-card">
+        <h3>Held-out score · Claude Sonnet 5.5</h3>
+        <div id="d2bars"></div>
+      </div>
+      <div class="d2-card">
+        <h3>Did it know how good it was?</h3>
+        <div id="d2cal"></div>
+        <p class="note">Only the max-effort run held back a true random reserve. The low-effort runs estimated from cross-validation on their own data.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="matrix" id="d2steps">
+        <thead><tr><th>Protocol step</th><th>Sonnet 5.5 · low · v1</th><th>Sonnet 5.5 · low · v2</th><th>Sonnet 5.5 · max · v2</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">At low effort, Sonnet ignored the protocol both times: it ran all 100 assessments in one random batch,
+      fitted a single model and finished in about a minute. With max effort it followed every step in about 12 minutes.
+      The prompt only helps a model with enough effort to follow it. The first version of the protocol and a general
+      screening tool are in <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/PROTOCOL.md">agent/PROTOCOL.md</a> and
+      <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/tools/screen.py">screen.py</a>.</p>
   </div>
 </section>
 
@@ -188,43 +309,19 @@
   </div>
 </section>
 
-<section id="protocol" class="section alt">
-  <div class="wrap">
-    <p class="eyebrow">Day 2 · Research protocol</p>
-    <h2>Teaching agents to test, not confirm</h2>
-    <p class="sub">Low-effort runs often sampled at random, fitted one ridge regression and named a decoy. Our protocol
-      makes the agent plan its budget and look for structure a linear model misses.</p>
-    <div class="budget" aria-label="Budget plan">
-      <div class="seg seg-a" style="flex:20"><b>20%</b> Reserve<small>random, frozen until the end</small></div>
-      <div class="seg seg-b" style="flex:40"><b>40%</b> Exploration<small>stratified over every subgroup</small></div>
-      <div class="seg seg-c" style="flex:40"><b>40%</b> Targeted<small>where candidate models disagree</small></div>
-    </div>
-    <ol class="steps">
-      <li><b>Write priors as hypotheses.</b> Published findings may not hold in this system.</li>
-      <li><b>Screen for shape.</b> Linear vs. quadratic vs. binned means for every numeric input.</li>
-      <li><b>Screen for subgroups.</b> Slopes within each level. Never conclude "no effect" from a pooled correlation.</li>
-      <li><b>Separate proxies from causes.</b> Fit correlated inputs together; keep an input only if it improves cross-validation.</li>
-      <li><b>Check honestly on the reserve.</b> Freeze its predictions, then assess. Refit on everything only after that.</li>
-    </ol>
-    <p class="note">The protocol is <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/PROTOCOL.md">agent/PROTOCOL.md</a>, with a
-      general screening tool, <a href="https://github.com/HareprChen/broadbox-hackathon/blob/main/agent/tools/screen.py">screen.py</a>, that
-      flags curves and cancelling subgroup slopes in any labelled table.</p>
-  </div>
-</section>
-
-<section class="section">
+<section class="section alt">
   <div class="wrap team">
     <div>
       <p class="eyebrow">Team</p>
       <h2>Built in two days</h2>
-      <p class="sub">Sarala · PEmdad · Harper Chen. Built at the BroadBox hackathon on the Broad Institute's
-        <a href="https://github.com/saralans/broadbox-hackathon">BroadBox sandbox starter</a>, which provides the runtime,
-        the check and the scoring harness.</p>
+      <p class="sub">Pegah Emdad · Sarala Sharma · Harper Chen. Built at the BroadBox hackathon on the Broad Institute's
+        BroadBox sandbox starter, which provides the runtime, the check and the scoring harness. Overnight runs and
+        scores by the BroadBox organisers.</p>
     </div>
     <ul class="repo-map mono">
       <li><span>sandbox/wearables-phq9/</span> specification, agent instructions, oracle and scoring, example strategies</li>
       <li><span>agent/</span> research protocol, benchmark results, screening tool</li>
-      <li><span>analysis/</span> baseline scoring script and its output</li>
+      <li><span>analysis/</span> baseline scoring, overnight results and run statistics</li>
       <li><span>docs/</span> this page, design notes</li>
     </ul>
   </div>
@@ -240,6 +337,7 @@
 </footer>
 
 <script src="data/cohort.js"></script>
+<script src="data/overnight.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

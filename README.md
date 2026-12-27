@@ -1,19 +1,20 @@
-# Wearables → PHQ-9: a science sandbox for AI agents
+# Wearables → PHQ-9: does an AI agent discover the science, or recall it?
 
-**Can an AI agent learn what predicts depression from only 100 assessments?**
+Ask an AI what predicts depression and it answers at once: sleep, heart rate, social life. Did it work that out, or
+read it somewhere? We built a [BroadBox](#acknowledgements) science sandbox to tell the two apart.
 
-We built a [BroadBox](#acknowledgements) science sandbox in which an AI agent studies a simulated cohort of 1,000
-adults, each with a week of passively recorded wearable and smartphone data. It may give a PHQ-9 depression
-assessment to only 100 of them. Then it must predict PHQ-9 for 300 people it never assessed, and explain which
-measures matter. The real test is whether it finds the structure we hid: a curved effect, a correlated pair of
-measures, an effect that reverses between subgroups, and decoys.
+An AI agent studies a simulated cohort of 1,000 adults, each with a week of wearable and smartphone data. It may
+give a PHQ-9 depression assessment to only 100 of them. Then it must predict PHQ-9 for 300 people it never
+assessed, and explain which measures matter. Part of the hidden rule doesn't follow the textbook: it holds for
+workers and reverses for students. An agent that relies on general knowledge gets the students wrong; one that
+checks the data finds out.
 
-**[Project page →](https://hareprchen.github.io/broadbox-hackathon/)** (interactive charts, cohort explorer, model benchmark)
+**[Project page →](https://hareprchen.github.io/broadbox-hackathon/)** (leaderboard, lab notebooks, Day 2 trials, cohort explorer)
 
 ![Project page](docs/assets/preview-hero.jpg)
 
-> Built in two days at the BroadBox hackathon (Broad Institute, December 2026) by **Sarala**, **PEmdad** and
-> **Harper Chen**. All data are simulated. No real participants. Not a clinical tool.
+> Built in two days at the BroadBox hackathon (Broad Institute, December 2026) by **Pegah Emdad**, **Sarala
+> Sharma** and **Harper Chen**. All data are simulated. No real participants. Not a clinical tool.
 
 ## Highlights
 
@@ -22,9 +23,9 @@ measures, an effect that reverses between subgroups, and decoys.
 | **Sandbox** | 1,000 simulated participants · 17 passive measures · a budget of 100 PHQ-9 assessments · 300 held out |
 | **Scoring** | Spearman rank correlation on the held-out totals (main) · AUROC for PHQ-9 ≥ 10 · reviewers read the explanation |
 | **Hidden structure** | U-shaped sleep · resting HR and HRV each with their own effect · mobility and social contact that reverse between workers and students · 11 decoys |
-| **Room to learn** | a generic flexible model reaches ρ = 0.75; the right structure fitted on the same 100 labels reaches 0.87; ceiling 0.88 |
-| **Benchmark** | 17 model and effort settings; 16 found the cardiac pair, but only 8 found the subgroup reversal |
-| **Day 2** | a research protocol and a general screening tool that push agents to test rather than confirm |
+| **Overnight** | 18 agent configurations: best 0.871 (GPT-6.2 Astra, max effort), against a ceiling of 0.878; 8 beat our 0.728 reference strategy |
+| **Dividing line** | every agent but one found the cardiac pair; only 8 of 17 found the subgroup reversal |
+| **Day 2** | our research protocol lifted Claude Sonnet 5.5 from 0.569 (reversal missed) to 0.859 (found), but only at max effort |
 
 ## How the sandbox works
 
@@ -46,44 +47,114 @@ Full design: [`sandbox/wearables-phq9/SPECIFICATION.md`](sandbox/wearables-phq9/
 what the agent is told: [`instructions.md`](sandbox/wearables-phq9/instructions.md) ·
 design notes: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-## Results
+### Each rule tests a research skill
 
-![Baselines](docs/assets/preview-results.jpg)
+| Hidden rule | Research skill it tests | Overnight agents that found it |
+|---|---|---:|
+| Resting HR ↑ and HRV ↓ (correlated, each with its own effect) | separating correlated measures instead of treating one as a proxy | 16 / 17 |
+| U-shaped sleep, lowest near 7.5 h | not assuming every effect is a straight line | 13 / 17 |
+| Decoys with no effect (exam period, night phone use, steps…) | distrusting literature priors and chance correlations | 13 / 17 |
+| Places visited and calls/texts reversed between workers and students | splitting by subgroup when the pooled effect looks like zero (Simpson's paradox) | **8 / 17** |
+| Noise in every score | honest validation; knowing when to stop adding terms | several runs claimed scores above the ceiling |
 
-Each strategy assesses 100 random participants, fits, and is scored on all 300 held-out participants. The table
-gives the mean of 50 random draws ([`analysis/baselines.py`](analysis/baselines.py)).
+## Baselines
+
+Strategies without AI, each with the same 100 assessments, scored on the 300 held-out participants.
 
 | Strategy | Rank correlation | Clinical AUROC |
 |---|---:|---:|
-| Predict the average | 0.000 | 0.50 |
-| Sleep-only straight line (the shortcut) | 0.202 | 0.60 |
-| Linear ridge on all measures | 0.466 ± 0.03 | 0.70 ± 0.02 |
-| Flexible ridge (squares + subgroup terms; the sandbox's reference strategy) | 0.747 ± 0.03 | 0.85 ± 0.02 |
-| Right structure, fitted on 100 labels | 0.869 ± 0.01 | 0.92 ± 0.01 |
-| Ceiling: the noise-free true rule | 0.878 | 0.92 |
+| Same value for everyone | 0.00 | 0.50 |
+| Random answers (median) | −0.01 | 0.50 |
+| Straight line on sleep duration (the shortcut) | 0.20 | 0.60 |
+| Linear ridge on all measures\* | 0.47 ± 0.03 | 0.70 ± 0.02 |
+| **Reference strategy**: flexible regression with squares and subgroup terms | **0.73** | **0.84** |
+| Right structure, fitted on 100 labels\* | 0.87 ± 0.01 | 0.92 ± 0.01 |
+| Ceiling: the exact rule (noise limits it) | 0.878 | 0.92 |
 
-The subgroup reversal is the hardest part to find. On the 700 assessable participants, places visited correlates
+Unmarked rows are from the BroadBox check on a fixed world, as submitted. Rows marked \* are our own analysis:
+the mean of 50 random draws of 100 participants ([`analysis/baselines.py`](analysis/baselines.py)). The gap of
+0.15 between the reference strategy and the ceiling is what an agent earns only by finding the structure.
+
+The reversal is the hardest part to find. On the 700 assessable participants, places visited correlates
 with PHQ-9 at r = −0.45 for workers and +0.37 for students, but only −0.16 when everyone is pooled. Calls and
 texts show the same pattern: −0.39 for workers, +0.44 for students, −0.07 pooled.
 
-### Agent benchmark (overnight run, no extra instructions)
+## Overnight results: 18 agent configurations
 
-| Found | Max effort | Low effort | All 17 settings |
-|---|---:|---:|---:|
-| U-shaped sleep | 7/8 | 5/7 | 13/17 |
-| Cardiac pair | 8/8 | 7/7 | 16/17 |
-| Subgroup reversal | 5/8 | 2/7 | 8/17 |
-| Named a decoy as key | 1/8 | 2/7 | 4/17 |
+![Leaderboard](docs/assets/preview-leaderboard.jpg)
 
-Per-model detail is in [`agent/RESULTS.md`](agent/RESULTS.md) and on the project page. The two settings without
-an effort level, DeepSeek V4.1 Flash and gpt-oss-120b, count only in the last column.
+Each configuration played the sandbox once on BroadBox's machines, with a 6-hour limit, without seeing our
+private files. All used 100 of 100 assessments. Random answers reach 0.109 (95th percentile).
 
-## Day 2: a research protocol for agents
+| Agent | Effort | Rank correlation | Cost | Cardiac | Curve | Decoys rejected | Reversal |
+|---|---|---:|---:|:-:|:-:|:-:|:-:|
+| GPT-6.2 Astra | max | **0.871** | | ✓ | ✓ | ✓ | ✓ |
+| Gemini 4 Carbon | low | 0.864 | $5.27 | ✓ | ✓ | ✓ | ✓ |
+| DeepSeek V4.1 Flash | — | 0.861 | $0.04 | ✓ | ✓ | ✓ | ✓ |
+| Claude Opus 5.5 | max | 0.857 | $5.94 | ✓ | ✓ | ✓ | ✓ |
+| GPT-6.2 Sol | max | 0.856 | | ✓ | ✓ | ✓ | ✓ |
+| Claude Fable 5.2 | max | 0.853 | | ✓ | ✓ | ✓ | ✓ |
+| Gemini 4 Neon | max | 0.844 | $8.52 | ✓ | ✓ | ✓ | ✓ |
+| Gemini 4 Neon | low | 0.816 | $1.24 | ✓ | ✓ | ✓ | ✓ |
+| GPT-6.2 Sol | low | 0.659 | | ✓ | ✓ | ✓ | – |
+| Qwen4-Max | high | 0.631 | $1.25 | | | | partly¹ |
+| Claude Sonnet 5.5 | max | 0.569 | $5.02 | ✓ | ✓ | ✓ | – |
+| GPT-6.2 Astra | low | 0.531 | | ✓ | ✓ | ✓ | – |
+| GPT-6 Astra | max | 0.528 | | ✓ | ✓ | ✓ | – |
+| GLM-5.3 | max | 0.470 | $0.24 | ✓ | – | – | – |
+| GPT-6 Astra | low | 0.462 | | ✓ | ✓ | ✓ | – |
+| gpt-oss-120b | — | 0.442 | $0.22 | – | – | – | – |
+| Claude Opus 5.5 | low | 0.437 | $0.77 | ✓ | – | – | – |
+| Claude Sonnet 5.5 | low | 0.433 | $0.18 | ✓ | – | – | – |
 
-Low-effort runs tended to sample at random, fit one ridge regression and name a decoy as key.
-[`agent/PROTOCOL.md`](agent/PROTOCOL.md) makes the agent plan its budget: a 20% reserve frozen until the end,
-40% stratified exploration, and 40% targeted experiments where candidate models disagree. It also has the agent
-screen every measure for curves and for slopes that differ by subgroup before it decides anything.
+¹ Not in the team's review. Its notebook found a worker/student reversal through time at home rather than places
+or contacts. Blank costs were not reported.
+
+- **The top seven tie.** 0.844 to 0.871 are within 0.05 of each other.
+- **Effort mattered more than the model.** Claude Opus 5.5 scored 0.857 at max effort and 0.437 at low effort;
+  GPT-6.2 Astra 0.871 against 0.531.
+- **Cost did not track quality.** DeepSeek V4.1 Flash reached 0.861 for four cents.
+- **Three requests were refused**: one for a held-out participant, one before the required notebook entry, one
+  over budget.
+
+### Inside the lab notebooks
+
+![Notebooks](docs/assets/preview-notebooks.jpg)
+
+The best agents started with the textbook answer too. GPT-6.2 Astra (max effort) set aside a random reserve of 24
+before its first assessment. After 32 assessments it noted that steps barely mattered, while heart rate, HRV and
+distance from about 7.3 hours of sleep did. After 76 it wrote *"The apparent pooled pattern conceals opposite
+slopes"*: places and contacts went −0.67 and −0.53 for workers, +0.67 and +0.64 for students. It froze its
+predictions, then checked them on the reserve.
+
+Weaker agents pooled everyone. Claude Sonnet 5.5 at low effort planned to *"assess ~100 random non-held-out
+participants, fit ridge regression, predict"*, did so in under a minute, and closed with *"Unresolved:
+nonlinearity/interactions untested."*
+
+Time spent experimenting tracked the score. The minutes from an agent's first to its last assessment had a rank
+correlation of 0.76 with its held-out score across the 18 runs. Runs longer than 5 minutes averaged 0.77; runs
+under 5 minutes averaged 0.54. Low effort settings were both faster and weaker, so time is a symptom of the
+strategy rather than a cause. Run statistics are in [`analysis/overnight.json`](analysis/overnight.json).
+
+## Day 2: does a research protocol help?
+
+We wrote a research protocol that makes the agent hold back a random reserve, explore every subgroup, screen for
+curves and opposite slopes, and score itself honestly. We tried it on Claude Sonnet 5.5, which had missed the
+reversal overnight. These were local trials on a team member's machine, where the agent could read files, so
+the scores are only a rough look.
+
+| Run | Rank correlation | Clinical AUROC | Own estimate vs real | Time | Found the reversal |
+|---|---:|---:|---:|---:|:-:|
+| Sonnet 5.5 · low effort · protocol v1 | 0.490 | 0.711 | +0.15 too high | ~1 min | – |
+| Sonnet 5.5 · low effort · protocol v2 | 0.491 | 0.725 | +0.23 too high | ~1 min | – |
+| Sonnet 5.5 · max effort · protocol v2 | **0.859** | **0.911** | −0.01 | ~12 min | ✓ |
+
+At low effort, Sonnet ignored the protocol both times. It ran all 100 assessments in one random batch and
+fitted a single model. At max effort it followed every step: it held back a reserve, explored by subgroup, ran
+the screen, used targeted batches, beat a ridge baseline and scored its reserve honestly. Only that run knew how
+good it was. The prompt only helps a model with enough effort to follow it.
+
+The first version of the protocol is [`agent/PROTOCOL.md`](agent/PROTOCOL.md).
 [`agent/tools/screen.py`](agent/tools/screen.py) is a general screening tool that needs only numpy. It flags
 curves, and slopes that cancel when subgroups are pooled, in any labelled table:
 
@@ -103,21 +174,25 @@ sandbox/wearables-phq9/
   examples/               a valid request, report and submission, and four requests that must be refused
   strategies/             a shortcut (sleep-only line) and a generic reference (flexible ridge)
 agent/
-  PROTOCOL.md             the Day 2 research protocol
-  RESULTS.md              which models found which structure
+  PROTOCOL.md             the Day 2 research protocol (v1)
+  RESULTS.md              which models found which structure, with scores
   tools/screen.py         a general screening tool for curves and subgroup effects
 analysis/
   baselines.py            scores the baselines (needs the private answer key)
-  baselines.json          its output, the source of every number above
+  baselines.json          its output
+  overnight.json          overnight scores, costs, run statistics and the Day 2 trials
 docs/                     the project page (GitHub Pages) and design notes
 ```
 
 ### Not in this repository
 
-The answer key (PHQ-9 totals, the held-out truth, the exact hidden coefficients) and the cohort generator stay
-private. Publishing them would let future models learn the answers and spoil the sandbox as a benchmark. The
-sandbox runs on the BroadBox starter (runtime, `broadbox check`, scoring harness), which belongs to the hackathon
-organisers and is not included either.
+- **The answer key and the generator.** The PHQ-9 totals, the held-out truth, the exact hidden coefficients
+  and the cohort generator stay private. Publishing them would let future models learn the answers and spoil the
+  sandbox as a benchmark.
+- **The agents' raw experiment logs and transcripts.** Each log records the PHQ-9 total of every participant
+  that agent assessed, so only aggregate statistics are published.
+- **The BroadBox starter.** The sandbox runs on it (runtime, `broadbox check`, scoring harness), but it belongs
+  to the hackathon organisers.
 
 ## Running the project page locally
 
@@ -131,7 +206,7 @@ branch, `/docs` folder.
 
 ## Acknowledgements
 
-Built on the BroadBox sandbox starter by the Broad Institute and the hackathon organisers. The cohort's
-directions follow published digital-phenotyping research, such as Saeb et al. (2015) on mobility and depression
-and the U-shaped link between sleep duration and depression. Every coefficient, and the reversal between
-subgroups, is our own design choice.
+Built on the BroadBox sandbox starter by the Broad Institute and the hackathon organisers, who also ran and
+scored the overnight agent runs. The cohort's directions follow published digital-phenotyping research, such as
+Saeb et al. (2015) on mobility and depression and the U-shaped link between sleep duration and depression. Every
+coefficient, and the reversal between subgroups, is our own design choice.

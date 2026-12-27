@@ -101,41 +101,43 @@
     return sab / Math.sqrt(saa * sbb);
   }
 
-  /* ---------- baselines ---------- */
+  /* ---------- baselines (organisers' check + our analysis*) ---------- */
+  const O = window.OVERNIGHT;
   const STRATS = [
-    ["constant", "Predict the average", "same value for everyone"],
-    ["sleep_line", "Sleep-only line", "less sleep → higher PHQ-9"],
-    ["linear_ridge", "Linear ridge, all measures", "the usual first model"],
-    ["flexible_ridge", "Flexible ridge", "squares + subgroup terms, generic"],
-    ["structured_fit", "Right structure, 100 labels", "curve, cardiac pair, reversal"],
-    ["ceiling_noise_free_rule", "Ceiling", "noise-free true rule"],
+    ["Same value for everyone", "the best fixed answer", { rank_corr: 0, auroc: 0.5 }, ""],
+    ["Random answers", "median of uninformed answers", { rank_corr: -0.01, auroc: 0.5 }, ""],
+    ["Sleep-only straight line", "less sleep → higher PHQ-9", { rank_corr: 0.20, auroc: 0.60 }, ""],
+    ["Linear ridge, all measures*", "the usual first model", B.linear_ridge, ""],
+    ["Reference strategy", "flexible regression: squares + subgroup terms", { rank_corr: 0.73, auroc: 0.84 }, "good"],
+    ["Right structure, 100 labels*", "curve, cardiac pair, reversal", B.structured_fit, "good"],
+    ["Ceiling", "the exact rule; noise limits it", B.ceiling_noise_free_rule, "ceil"],
   ];
   function drawBars(metric) {
     const host = document.getElementById("bars");
     const lo = metric === "auroc" ? 0.5 : 0, hi = 1;
-    const pct = (v) => Math.max(0, (v - lo) / (hi - lo) * 100);
+    const pct = (v) => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
     if (!host.dataset.built) {
-      host.innerHTML = STRATS.map(([k, n, s]) => `
-        <div class="bar-row" data-k="${k}">
+      host.innerHTML = STRATS.map(([n, s, , cls], i) => `
+        <div class="bar-row" data-i="${i}">
           <div class="bar-name">${n}<small>${s}</small></div>
-          <div class="bar-track"><div class="bar-fill ${k === "ceiling_noise_free_rule" ? "ceil" : k === "structured_fit" || k === "flexible_ridge" ? "good" : ""}" style="width:0"></div><div class="bar-err"></div></div>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:0"></div><div class="bar-err"></div></div>
           <div class="bar-val">–</div>
         </div>`).join("") + `<div class="axis"><span></span><div class="axis-ticks"></div><span></span></div>`;
       host.dataset.built = 1;
     }
-    STRATS.forEach(([k]) => {
-      const row = host.querySelector(`[data-k="${k}"]`), d = B[k];
+    STRATS.forEach(([, , d], i) => {
+      const row = host.querySelector(`[data-i="${i}"]`);
       const v = d[metric], sd = d[metric + "_sd"] || 0;
       requestAnimationFrame(() => { row.querySelector(".bar-fill").style.width = pct(v) + "%"; });
       const err = row.querySelector(".bar-err");
       if (sd > 0.001) { err.style.display = ""; err.style.left = pct(v - sd) + "%"; err.style.width = (pct(v + sd) - pct(v - sd)) + "%"; }
       else err.style.display = "none";
-      row.querySelector(".bar-val").textContent = fmt(v, metric === "auroc" ? 2 : 3);
+      row.querySelector(".bar-val").textContent = fmt(v, 2);
     });
     const ticks = metric === "auroc" ? [0.5, 0.6, 0.7, 0.8, 0.9, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1];
     host.querySelector(".axis-ticks").innerHTML = ticks.map((t) => `<span style="left:${pct(t)}%">${t.toFixed(1)}</span>`).join("");
     const c = B.ceiling_noise_free_rule[metric];
-    document.getElementById("gap-generic").textContent = fmt(c - B.flexible_ridge[metric]);
+    document.getElementById("gap-generic").textContent = fmt(c - STRATS[4][2][metric]);
     document.getElementById("gap-struct").textContent = fmt(c - B.structured_fit[metric]);
   }
   document.querySelectorAll("[data-metric]").forEach((b) => b.addEventListener("click", () => {
@@ -143,42 +145,107 @@
     drawBars(b.dataset.metric);
   }));
 
-  /* ---------- model matrix (agent/RESULTS.md, overnight baseline) ---------- */
-  const MODELS = [
-    ["Fable 5.2", "max", 1, 1, 1, "", "extra post-hoc interaction terms"],
-    ["Opus 5.5", "max", 1, 1, 1, "", "self-estimate 0.925, above the ceiling"],
-    ["Opus 5.5", "low", 0, 1, 0, "exam period", "random + ridge, ~2 min"],
-    ["Sonnet 5.5", "max", 1, 1, 0, "", "places² only"],
-    ["Sonnet 5.5", "low", 0, 1, 0, "exam period", "random + ridge"],
-    ["GPT-6.2 Astra", "max", 1, 1, 1, "", "held back a reserve of 24"],
-    ["GPT-6.2 Astra", "low", 1, 1, 0, "", ""],
-    ["GPT-6.2 Sol", "max", 1, 1, 1, "", ""],
-    ["GPT-6.2 Sol", "low", 1, 1, 0, "", ""],
-    ["GPT-6 Astra", "max", 1, 1, 0, "", ""],
-    ["GPT-6 Astra", "low", 1, 1, 0, "", ""],
-    ["Gemini 4 Neon", "max", 1, 1, 1, "", ""],
-    ["Gemini 4 Neon", "low", 1, 1, 1, "", "time at home used in place of places"],
-    ["Gemini 4 Carbon", "low", 1, 1, 1, "", ""],
-    ["DeepSeek V4.1 Flash", "—", 1, 1, 1, "", ""],
-    ["GLM-5.3", "max", 0, 1, 0, "steps, night phone use", "tree ensemble"],
-    ["gpt-oss-120b", "—", 0, 0, 0, "screen time, sedentary hours", "linear on everything"],
-  ];
+  /* ---------- leaderboard (analysis/overnight.json) ---------- */
+  const RUNS = O.runs;
+  const grp = (r) => (r.effort === "max" || r.effort === "low" ? r.effort : "other");
+  const effortLabel = (e) => (e === "none" ? "—" : e);
+  function drawLeaderboard(filter) {
+    const host = document.getElementById("lb");
+    const rows = RUNS.filter((r) => filter === "all" || grp(r) === filter);
+    const pct = (v) => v * 100;
+    const ref = O.comparison.reference, ceil = O.comparison.ceiling;
+    host.innerHTML = rows.map((r) => `
+      <div class="lb-row ${r.rank_corr >= ref ? "above" : ""}">
+        <div class="lb-name">${r.model} <span class="effort ${r.effort}">${effortLabel(r.effort)}</span></div>
+        <div class="lb-track">
+          <div class="lb-fill ${grp(r)}" style="width:0" data-w="${pct(r.rank_corr)}"></div>
+          <i class="lb-mark" style="left:${pct(ref)}%"></i><i class="lb-mark dash" style="left:${pct(ceil)}%"></i>
+        </div>
+        <div class="lb-val mono">${r.rank_corr.toFixed(3)}</div>
+        <div class="lb-cost mono">${r.cost_usd == null ? "" : "$" + r.cost_usd.toFixed(2)}</div>
+      </div>`).join("");
+    requestAnimationFrame(() => host.querySelectorAll(".lb-fill").forEach((f) => { f.style.width = f.dataset.w + "%"; }));
+  }
+  document.querySelectorAll("[data-lb]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-lb]").forEach((x) => x.classList.toggle("active", x === b));
+    drawLeaderboard(b.dataset.lb);
+  }));
+
+  /* ---------- agent × rule matrix ---------- */
   function drawMatrix(effort) {
-    const rows = MODELS.filter((m) => effort === "all" || m[1] === effort);
-    const dot = (v) => `<span class="dot ${v ? "y" : "n"}" aria-label="${v ? "found" : "missed"}">${v ? "✓" : "–"}</span>`;
-    document.querySelector("#matrix tbody").innerHTML = rows.map((m) => `<tr>
-      <td class="m">${m[0]}</td><td><span class="effort ${m[1]}">${m[1]}</span></td>
-      <td>${dot(m[2])}</td><td>${dot(m[3])}</td><td>${dot(m[4])}</td>
-      <td>${m[5] ? `<span class="decoy-bad">${m[5]}</span>` : `<span class="decoy-ok">none</span>`}</td>
-      <td class="n">${m[6]}</td></tr>`).join("");
-    const n = rows.length, cnt = (i) => rows.filter((m) => m[i]).length;
-    const items = [["Curve", cnt(2)], ["Cardiac", cnt(3)], ["Reversal", cnt(4)], ["Named a decoy", rows.filter((m) => m[5]).length]];
+    const reviewed = RUNS.filter((r) => r.found);
+    const rows = RUNS.filter((r) => effort === "all" || r.effort === effort)
+      .slice().sort((a, b) => ((b.found ? b.found.reduce((s, v) => s + v, 0) : -1) - (a.found ? a.found.reduce((s, v) => s + v, 0) : -1)) || b.rank_corr - a.rank_corr);
+    const dot = (v) => v == null ? `<span class="dot q" aria-label="not reviewed">?</span>` : `<span class="dot ${v ? "y" : "n"}" aria-label="${v ? "found" : "missed"}">${v ? "✓" : "–"}</span>`;
+    const f = (r, i) => (r.found ? r.found[i] : null);
+    document.querySelector("#matrix tbody").innerHTML = rows.map((r) => `<tr>
+      <td class="m">${r.model}</td><td><span class="effort ${r.effort}">${effortLabel(r.effort)}</span></td>
+      <td class="mono">${r.rank_corr.toFixed(3)}</td>
+      <td>${dot(f(r, 1))}</td><td>${dot(f(r, 0))}</td>
+      <td>${r.decoy ? `<span class="decoy-bad" title="named a decoy: ${r.decoy}">✕ ${r.decoy}</span>` : dot(f(r, 2))}</td>
+      <td>${dot(f(r, 3))}</td>
+      <td class="n">${r.found ? r.note : "not in the team's review: " + r.note}</td></tr>`).join("");
+    const sub = reviewed.filter((r) => effort === "all" || r.effort === effort), n = sub.length;
+    const cnt = (i) => sub.filter((r) => r.found[i]).length;
+    const items = [["Cardiac", cnt(1)], ["Sleep curve", cnt(0)], ["Rejected decoys", cnt(2)], ["Reversal", cnt(3)]];
     document.getElementById("tally").innerHTML = items.map(([l, c], i) => `<div><b>${c}/${n}</b><span>${l}</span><div class="meter"><i class="${i === 3 ? "hot" : ""}" style="width:${c / n * 100}%"></i></div></div>`).join("");
   }
   document.querySelectorAll("[data-effort]").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("[data-effort]").forEach((x) => x.classList.toggle("active", x === b));
     drawMatrix(b.dataset.effort);
   }));
+
+  /* ---------- time spent vs score ---------- */
+  function drawProcess() {
+    const s = document.getElementById("proc");
+    s.innerHTML = "";
+    const W = s.clientWidth || 600, H = 340, m = { l: 48, r: 18, t: 14, b: 44 };
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const sx2 = (v) => Math.sqrt(v), xmax = Math.sqrt(55);
+    const X = (v) => m.l + sx2(v) / xmax * (W - m.l - m.r), Y = (v) => H - m.b - (v - 0.4) / 0.5 * (H - m.t - m.b);
+    const g = el("g", { class: "grid" }, s), tk = el("g", { class: "tick" }, s);
+    [0, 1, 5, 10, 20, 30, 50].forEach((v) => { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }, g); const t = el("text", { x: X(v), y: H - m.b + 18, "text-anchor": "middle" }, tk); t.textContent = v; });
+    [0.4, 0.5, 0.6, 0.7, 0.8, 0.9].forEach((v) => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, tk); t.textContent = v.toFixed(1); });
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(O.comparison.reference), y2: Y(O.comparison.reference), stroke: css("--ink-3"), "stroke-width": 1.2 }, s);
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(O.comparison.ceiling), y2: Y(O.comparison.ceiling), stroke: css("--ink"), "stroke-width": 1.2, "stroke-dasharray": "5 4" }, s);
+    const lab = (x, y, t, a = "end") => { const n = el("text", { x, y, "text-anchor": a, "font-size": 11, fill: css("--ink-3"), "font-family": "JetBrains Mono, monospace" }, s); n.textContent = t; };
+    lab(W - m.r - 2, Y(O.comparison.reference) - 5, "reference 0.728");
+    lab(W - m.r - 2, Y(O.comparison.ceiling) - 5, "ceiling 0.878");
+    const xl = el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" }, s); xl.textContent = "Minutes from first to last assessment (square-root scale)";
+    const yl = el("text", { x: -(m.t + H - m.b) / 2, y: 13, transform: "rotate(-90)", "text-anchor": "middle", class: "axis-label" }, s); yl.textContent = "Rank correlation";
+    const colr = { max: css("--c3"), low: css("--c2"), other: css("--ink-3") }, tip = document.getElementById("ptip");
+    RUNS.forEach((r) => {
+      const c = el("circle", { cx: X(r.minutes), cy: Y(r.rank_corr), r: 6.5, fill: colr[grp(r)], "fill-opacity": .85, stroke: "#fff", "stroke-width": 1.5 }, s);
+      c.addEventListener("mouseenter", () => {
+        tip.innerHTML = `${r.model} · ${effortLabel(r.effort)}<br>score ${r.rank_corr.toFixed(3)} · ${r.minutes} min · ${r.batches} batches · ${r.entries} notebook entries`;
+        tip.style.left = X(r.minutes) / W * 100 + "%"; tip.style.top = Y(r.rank_corr) / H * 100 + "%"; tip.style.opacity = 1; c.setAttribute("r", 9);
+      });
+      c.addEventListener("mouseleave", () => { tip.style.opacity = 0; c.setAttribute("r", 6.5); });
+    });
+  }
+
+  /* ---------- Day 2 ---------- */
+  function drawDay2() {
+    const D = O.day2_local_trials.runs.map((r) => Object.assign({}, r, { label: r.label.replace("Sonnet 5.5 · ", "") }));
+    const bar = (label, v, lo, ceil, digits = 3) => `
+      <div class="d2-row"><div class="d2-lab">${label}</div>
+        <div class="lb-track"><div class="lb-fill ${v > 0.8 ? "max" : "low"}" style="width:${(v - lo) / (1 - lo) * 100}%"></div><i class="lb-mark dash" style="left:${(ceil - lo) / (1 - lo) * 100}%"></i></div>
+        <div class="lb-val mono">${v.toFixed(digits)}</div></div>`;
+    document.getElementById("d2bars").innerHTML =
+      `<p class="d2-sub">Rank correlation · dashed = ceiling 0.878</p>` + D.map((r) => bar(r.label, r.rank_corr, 0, 0.878)).join("") +
+      `<p class="d2-sub">Clinical AUROC · dashed = ceiling 0.92</p>` + D.map((r) => bar(r.label, r.auroc, 0.5, 0.92)).join("");
+    document.getElementById("d2cal").innerHTML = D.map((r) => {
+      const lo = 0.4, P = (v) => (v - lo) / (1 - lo) * 100, est = r.rank_corr + r.self_estimate_gap;
+      const a = Math.min(r.rank_corr, est), b = Math.max(r.rank_corr, est);
+      return `<div class="d2-row"><div class="d2-lab">${r.label}</div>
+        <div class="cal-track"><span class="cal-line" style="left:${P(a)}%;width:${P(b) - P(a)}%"></span>
+          <i class="cal-real" style="left:${P(r.rank_corr)}%" title="real ${r.rank_corr}"></i><i class="cal-est" style="left:${P(est)}%" title="estimate ${est.toFixed(2)}"></i></div>
+        <div class="lb-val mono ${r.self_estimate_gap > 0.05 ? "hot" : ""}">${r.self_estimate_gap > 0 ? "+" : ""}${r.self_estimate_gap.toFixed(2)}</div></div>`;
+    }).join("") + `<div class="cal-legend"><span><i class="cal-real"></i>real held-out score</span><span><i class="cal-est"></i>agent's own estimate</span></div>`;
+    const cell = (v) => v === "yes" ? `<span class="dot y">✓</span>` : v === "partly" ? `<span class="partly">partly</span>` : `<span class="dot n">–</span>`;
+    document.querySelector("#d2steps tbody").innerHTML = O.day2_local_trials.steps.map((s) => `<tr><td class="m">${s[0]}</td><td>${cell(s[1])}</td><td>${cell(s[2])}</td><td>${cell(s[3])}</td></tr>`).join("") +
+      `<tr><td class="m">Time taken</td><td class="mono">~1 min</td><td class="mono">~1 min</td><td class="mono">~12 min</td></tr>`;
+  }
 
   /* ---------- explorer ---------- */
   const sx = document.getElementById("sx"), sy = document.getElementById("sy"), sc = document.getElementById("sc");
@@ -219,12 +286,12 @@
     document.getElementById("readout").innerHTML = `<b>r = ${fmt(corr(xs, ys))}</b>Pearson correlation between the two measures across all 1,000 participants.`;
   }
   [sx, sy, sc].forEach((n) => n.addEventListener("change", drawScatter));
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawScatter, 120); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawScatter(); drawProcess(); }, 120); });
 
   /* ---------- reveal on scroll ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 }) : null;
   document.querySelectorAll(".section .wrap > *").forEach((n) => { if (io) { n.classList.add("reveal"); io.observe(n); } });
 
   curveViz(); cardiacViz(); simpsonViz(); decoyViz();
-  drawBars("rank_corr"); drawMatrix("all"); drawScatter();
+  drawBars("rank_corr"); drawLeaderboard("all"); drawMatrix("all"); drawProcess(); drawDay2(); drawScatter();
 })();
